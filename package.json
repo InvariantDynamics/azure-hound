@@ -1,0 +1,31 @@
+{
+  "name": "azure-inventory-graph-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tenant-wide Azure inventory and cost intelligence platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "dev": "concurrently \"npm run dev --workspace @azure-inventory/api\" \"npm run dev --workspace @azure-inventory/web\"",
+    "dev:workers": "concurrently \"npm run dev --workspace @azure-inventory/discovery-worker\" \"npm run dev --workspace @azure-inventory/cost-ingestion\"",
+    "dev:scheduler": "npm run dev --workspace @azure-inventory/discovery-scheduler",
+    "lint": "npm run lint --workspaces --if-present",
+    "migrate": "npm run migrate --workspace @azure-inventory/data",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/gremlin": "^3.6.7",
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.2",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

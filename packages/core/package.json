@@ -1,0 +1,22 @@
+{
+  "name": "@azure-inventory/core",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@azure-inventory/contracts": "0.1.0",
+    "csv-parse": "^5.6.0",
+    "gremlin": "^3.7.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "vitest": "^2.1.9"
+  }
+}
