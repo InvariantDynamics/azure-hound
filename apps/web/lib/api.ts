@@ -1,14 +1,22 @@
 const GRAPHQL_ENDPOINT = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"}/graphql`;
 
 export async function graphQL<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+  };
+
+  const authMode = (process.env.API_AUTH_MODE ?? "entra").toLowerCase();
+  if (authMode === "header") {
+    headers["x-user-id"] = "ui-user";
+    headers["x-user-email"] = "ops@example.com";
+    headers["x-user-roles"] = "admin,analyst,viewer";
+  } else if (process.env.API_BEARER_TOKEN) {
+    headers.authorization = `Bearer ${process.env.API_BEARER_TOKEN}`;
+  }
+
   const response = await fetch(GRAPHQL_ENDPOINT, {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-user-id": "ui-user",
-      "x-user-email": "ops@example.com",
-      "x-user-roles": "admin,analyst,viewer",
-    },
+    headers,
     body: JSON.stringify({ query, variables }),
     cache: "no-store",
   });

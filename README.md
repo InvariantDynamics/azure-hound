@@ -62,7 +62,10 @@ docker compose up -d
 
 ```bash
 cp .env.example .env
-# Fill Azure credentials / queue / cosmos values as needed
+# Default auth mode is Entra (`AUTH_MODE=entra`).
+# For local bootstrap without Entra token flow, set:
+# AUTH_MODE=header
+# API_AUTH_MODE=header
 ```
 
 4. Run DB migration:
@@ -109,6 +112,7 @@ All commands currently pass in this repository.
 
 ## Notes
 
-- Authentication hook currently accepts request headers (`x-user-*`) for local/internal bootstrap; replace with full Entra OIDC validation in production hardening.
+- API authentication now validates Entra bearer tokens (JWKS signature, issuer, and audience) and maps app roles from `roles` claim and/or configured Entra groups.
+- Header-based identity (`x-user-*`) is only used when `AUTH_MODE=header` or `AUTH_ALLOW_HEADER_BYPASS=true`.
 - Graph store defaults to in-memory when Cosmos Gremlin config is not set, enabling local development.
 - Key Vault collector intentionally catalogs metadata only and never reads secret values.

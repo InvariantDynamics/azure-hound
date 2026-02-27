@@ -5,7 +5,7 @@ import { Redis, type Redis as RedisClient } from "ioredis";
 import { getPool } from "@azure-inventory/data";
 import { gqlResolvers, type ApiContext } from "./graphql/resolvers.js";
 import { gqlSchema } from "./graphql/schema.js";
-import { authHook } from "./auth.js";
+import { createAuthHook } from "./auth.js";
 import { registerRestRoutes } from "./routes/rest.js";
 import { loadConfig } from "./config.js";
 import { QueuePublisher } from "./services/queue.js";
@@ -54,7 +54,7 @@ async function bootstrap(): Promise<void> {
     credentials: true,
   });
 
-  server.addHook("preHandler", authHook);
+  server.addHook("preHandler", createAuthHook(config.auth));
 
   await server.register(mercurius as any, {
     schema: gqlSchema,

@@ -10,6 +10,9 @@ metadata:
   namespace: inventory
 data:
   NODE_ENV: "production"
+  AUTH_MODE: "entra"
+  AUTH_ALLOW_HEADER_BYPASS: "false"
+  AUTH_OPEN_PATHS: "/v1/health,/v1/ready"
   SERVICE_BUS_DISCOVERY_QUEUE: "inventory-discovery"
   SERVICE_BUS_COST_QUEUE: "inventory-cost"
   COST_EXPORT_CONTAINER: "cost-exports"
@@ -54,6 +57,34 @@ spec:
                 secretKeyRef:
                   name: inventory-secrets
                   key: service-bus-connection-string
+            - name: ENTRA_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-tenant-id
+            - name: ENTRA_API_AUDIENCES
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-api-audiences
+            - name: ENTRA_VIEWER_GROUP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-viewer-group-id
+                  optional: true
+            - name: ENTRA_ANALYST_GROUP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-analyst-group-id
+                  optional: true
+            - name: ENTRA_ADMIN_GROUP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-admin-group-id
+                  optional: true
             - name: COSMOS_GREMLIN_ENDPOINT
               valueFrom:
                 secretKeyRef:
