@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "baseUrl": ".",
+    "paths": {
+      "@threat-hound/contracts": ["packages/contracts/src/index.ts"],
+      "@threat-hound/core": ["packages/core/src/index.ts"],
+      "@threat-hound/data": ["packages/data/src/index.ts"],
+      "@threat-hound/mig-client": ["packages/mig-client/src/index.ts"]
+    },
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "sourceMap": true,
+    "outDir": "dist"
+  }
+}

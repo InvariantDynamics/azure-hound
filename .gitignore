@@ -1,0 +1,23 @@
+node_modules
+.env
+.env.*
+dist
+coverage
+.next
+*.log
+*.tsbuildinfo
+.DS_Store
+terraform.tfstate
+terraform.tfstate.backup
+.terraform
+audit-output
+
+# Local/generated artifacts that should not be published.
+azure-hound-d2-suite.zip
+packages/contracts/src/**/*.js
+packages/contracts/src/**/*.js.map
+packages/contracts/src/index.d.ts
+
+# Local working artifacts and customer material - never publish
+.sisyphus/
+attached_assets/

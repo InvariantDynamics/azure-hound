@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "paths": {
+      "@threat-hound/contracts": ["dist/contracts/src/index.d.ts"],
+      "@threat-hound/core": ["dist/core/src/index.d.ts"],
+      "@threat-hound/data": ["dist/data/src/index.d.ts"],
+      "@threat-hound/agent-core": ["dist/agent-core/src/index.d.ts"],
+      "@threat-hound/mig-client": ["dist/mig-client/src/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

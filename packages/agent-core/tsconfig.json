@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/agent-core",
+    "rootDir": ".",
+    "paths": {
+      "@threat-hound/contracts": ["dist/contracts/src/index.d.ts"],
+      "@threat-hound/mig-client": ["dist/mig-client/src/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
+}

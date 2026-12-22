@@ -1,0 +1,213 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inventory
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inventory-config
+  namespace: inventory
+data:
+  NODE_ENV: "production"
+  AUTH_MODE: "entra"
+  AUTH_ALLOW_HEADER_BYPASS: "false"
+  AUTH_OPEN_PATHS: "/v1/health,/v1/ready"
+  SERVICE_BUS_DISCOVERY_QUEUE: "inventory-discovery"
+  SERVICE_BUS_COST_QUEUE: "inventory-cost"
+  COST_EXPORT_CONTAINER: "cost-exports"
+  COST_EXPORT_PREFIX: "exports"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: inventory
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/your-org/threat-hound-api:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: database-url
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: redis-url
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: service-bus-connection-string
+            - name: ENTRA_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-tenant-id
+            - name: ENTRA_API_AUDIENCES
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-api-audiences
+            - name: ENTRA_VIEWER_GROUP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-viewer-group-id
+                  optional: true
+            - name: ENTRA_ANALYST_GROUP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-analyst-group-id
+                  optional: true
+            - name: ENTRA_ADMIN_GROUP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: entra-admin-group-id
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /v1/ready
+              port: 4000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: 4000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: inventory
+spec:
+  selector:
+    app: api-gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: 4000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discovery-worker
+  namespace: inventory
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: discovery-worker
+  template:
+    metadata:
+      labels:
+        app: discovery-worker
+    spec:
+      containers:
+        - name: discovery-worker
+          image: ghcr.io/your-org/threat-hound-discovery-worker:latest
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: database-url
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: service-bus-connection-string
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cost-ingestion
+  namespace: inventory
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cost-ingestion
+  template:
+    metadata:
+      labels:
+        app: cost-ingestion
+    spec:
+      containers:
+        - name: cost-ingestion
+          image: ghcr.io/your-org/threat-hound-cost-ingestion:latest
+          envFrom:
+            - configMapRef:
+                name: inventory-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: database-url
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: service-bus-connection-string
+            - name: COST_EXPORT_STORAGE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-secrets
+                  key: cost-export-storage-connection-string
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: discovery-scheduler
+  namespace: inventory
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: discovery-scheduler
+              image: ghcr.io/your-org/threat-hound-discovery-scheduler:latest
+              envFrom:
+                - configMapRef:
+                    name: inventory-config
+              env:
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: inventory-secrets
+                      key: database-url
+                - name: SERVICE_BUS_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: inventory-secrets
+                      key: service-bus-connection-string

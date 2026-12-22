@@ -1,0 +1,29 @@
+{
+  "name": "@threat-hound/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "threat-hound": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@threat-hound/agent-core": "0.1.0",
+    "@threat-hound/contracts": "0.1.0",
+    "@threat-hound/core": "0.1.0",
+    "@threat-hound/data": "0.1.0",
+    "@threat-hound/mig-client": "0.1.0",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.11"
+  }
+}

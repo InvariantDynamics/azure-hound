@@ -1,0 +1,10 @@
+subscription_id               = "00000000-0000-0000-0000-000000000000"
+tenant_id                     = "00000000-0000-0000-0000-000000000000"
+location                      = "East US 2"
+environment                   = "dev"
+name_prefix                   = "azinv"
+aks_admin_group_object_ids    = ["00000000-0000-0000-0000-000000000000"]
+postgres_admin_username       = "inventory_admin"
+postgres_admin_password       = "replace-with-secret"
+postgres_sku_name             = "GP_Standard_D2s_v3"
+postgres_storage_mb           = 65536

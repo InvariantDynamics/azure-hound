@@ -1,0 +1,52 @@
+version: 1
+
+project:
+  name: threat-hound
+  description: Provider-neutral SecOps control plane with Azure and Cloudflare provider support.
+  packageManager: npm
+
+commands:
+  install: npm install
+  build: npm run build --workspaces --if-present
+  typecheck: npm run typecheck --workspaces --if-present
+  test: npm run test --workspaces --if-present
+
+rules:
+  security:
+    - Do not store credentials in plaintext, logs, fixtures, or generated context.
+    - Treat destructive actions, credential reads, and live vendor searches as denied by default.
+  providerBoundaries:
+    - Vendor API calls must live under provider modules or policy-controlled tool gateway adapters.
+    - Provider-neutral contracts must remain stable across downstream consumers.
+  auth:
+    - Preserve Entra and header auth behavior unless a task explicitly changes it.
+    - Human approval is required for PIM activation, remediation, exports, and destructive actions.
+  testing:
+    - Run targeted tests before broader package validation.
+    - Keep every branch buildable after each implementation task.
+
+mcp:
+  transport: stdio
+  server:
+    package: "@threat-hound/agent-core"
+    module: dist/agent-core/src/mcp-server.js
+  safeTools:
+    - repo_context_get
+    - provider_contracts_get
+    - data_schema_get
+    - test_commands_get
+    - portal_registry_get
+  deniedTools:
+    - secret_read
+    - pim_activate
+    - live_mail_search
+    - remediation_execute
+
+context:
+  directory: .agent/context
+  files:
+    - architecture.md
+    - commands.md
+    - provider-contracts.md
+    - auth-and-pim.md
+    - testing.md

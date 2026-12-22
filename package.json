@@ -1,0 +1,52 @@
+{
+  "name": "threat-hound",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Threat Hound provider-aware security, remediation, SRE posture, and inventory run visibility platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "audit:local": "npm run migrate && npm run build --workspace @threat-hound/contracts --workspace @threat-hound/core --workspace @threat-hound/data --workspace @threat-hound/discovery-worker && tsx scripts/run-local-audit.ts",
+    "build": "npm run build:packages && npm run build:apps",
+    "build:apps": "npm run build --workspace @threat-hound/ado-code-reviewer --workspace @threat-hound/api --workspace @threat-hound/cli --workspace @threat-hound/cost-ingestion --workspace @threat-hound/discovery-scheduler --workspace @threat-hound/discovery-worker --workspace @threat-hound/investigation-orchestrator --workspace @threat-hound/web",
+    "build:packages": "npm run build --workspace @threat-hound/contracts --workspace @threat-hound/mig-client --workspace @threat-hound/agent-core --workspace @threat-hound/core --workspace @threat-hound/data",
+    "dev": "concurrently \"PORT=4000 npm run dev --workspace @threat-hound/api\" \"API_URL=http://localhost:4000 npm run dev --workspace @threat-hound/web\"",
+    "dev:workers": "concurrently \"npm run dev --workspace @threat-hound/discovery-worker\" \"npm run dev --workspace @threat-hound/cost-ingestion\"",
+    "dev:scheduler": "npm run dev --workspace @threat-hound/discovery-scheduler",
+    "github:scaffold": "tsx scripts/generate-github-org-scaffold.ts",
+    "lint": "npm run lint --workspaces --if-present",
+    "migrate": "npm run migrate --workspace @threat-hound/data",
+    "okta:inventory": "tsx scripts/export-okta-app-inventory.ts",
+    "remediation:export": "npm run build --workspace @threat-hound/contracts --workspace @threat-hound/core --workspace @threat-hound/data && tsx scripts/export-remediation.ts",
+    "tofu:export": "npm run build --workspace @threat-hound/contracts --workspace @threat-hound/core --workspace @threat-hound/data --workspace @threat-hound/discovery-worker && tsx scripts/export-opentofu.ts",
+    "serve:local": "npm run build --workspace @threat-hound/contracts --workspace @threat-hound/core --workspace @threat-hound/data --workspace @threat-hound/api --workspace @threat-hound/web && concurrently \"PORT=4000 npm run start --workspace @threat-hound/api\" \"API_URL=http://localhost:4000 npm run start --workspace @threat-hound/web -- --port 3000\"",
+    "stack:up": "docker compose up -d postgres redis",
+    "stack:down": "docker compose down",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run build:packages && npm run typecheck:workspaces",
+    "typecheck:workspaces": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/gremlin": "^3.6.7",
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.2",
+    "mercurius": "^16.9.0",
+    "next": "16.3.0-canary.23",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.6"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "fast-json-stringify@5.16.1": {
+      "fast-uri": "3.1.2"
+    },
+    "fast-uri": "3.1.2",
+    "postcss": "8.5.15"
+  }
+}
