@@ -173,3 +173,12 @@ All commands currently pass in this repository.
 - `npm run tofu:export` requires `aztfexport`, `terraform`, and `tofu` in addition to a working Azure CLI session. `aztfexport` shells out to `terraform` during export generation, while the generated import workflow uses `tofu`.
 - For stable local use, prefer `make serve-local` over mixing `next dev` with concurrent builds. The production-style run path serves CSS/assets correctly and avoids `.next/` corruption during rebuilds.
 - Topology is intentionally out of scope for this toolset. The active product surface is inventory, security, remediation, SRE posture, and inventory-run visibility.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, quality gates, and ground rules. Community expectations are covered by the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately per [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT with an additional No-Claude use restriction; see [LICENSE](LICENSE). This is a source-available license, not an OSI-approved open-source license.
+

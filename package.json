@@ -2,6 +2,7 @@
   "name": "threat-hound",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Threat Hound provider-aware security, remediation, SRE posture, and inventory run visibility platform",
   "workspaces": [
